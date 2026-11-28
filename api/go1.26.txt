@@ -179,7 +179,9 @@ pkg runtime/goos, func Hwinit0() #73608
 pkg runtime/goos, func Hwinit1() #73608
 pkg runtime/goos, func InitRNG() #73608
 pkg runtime/goos, func Nanotime() int64 #73608
+pkg runtime/goos, func PreemptInterrupt() #73608
 pkg runtime/goos, func Printk(uint8) #73608
+pkg runtime/goos, func StartPreemption(func(uint64)) #73608
 pkg runtime/goos, const ArenaBaseOffset = 0 #73608
 pkg runtime/goos, const ArenaBaseOffset ideal-int #73608
 pkg runtime/goos, const HeapAddrBits = 40 #73608
