@@ -16,8 +16,11 @@
 // Its handler runs the time-slice check of retake for the P of that
 // processor (sliceCheck) and then does what doSigPreempt does.
 //
-// Without preemption, nothing changes: preemptM does nothing. runqput uses
-// no runnext slot in both cases, as before, because tamago has no sysmon.
+// Without preemption, nothing changes: preemptM does nothing, and runqput
+// uses no runnext slot, as before, because tamago has no sysmon. With
+// preemption, sliceCheck ends a time slice that a goroutine shares with the
+// goroutines that it put into runnext, as retake does on Linux, so runqput
+// uses the runnext slot (see timeSliced).
 
 package runtime
 
@@ -27,6 +30,13 @@ import "internal/runtime/atomic"
 // identifier procid (see goos.ProcID). It is nil until the platform turns
 // preemption on.
 var preemptRaise func(procid uint64)
+
+// timeSliced reports whether the platform runs the time-slice check of
+// sysmon on every processor. Only then may runqput use the runnext slot,
+// whose goroutines share the time slice of the current goroutine.
+func timeSliced() bool {
+	return preemptRaise != nil
+}
 
 const preemptMSupported = true
 
