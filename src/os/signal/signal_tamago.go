@@ -25,7 +25,7 @@ func loop() {
 	}
 }
 
-const numSig = 256
+const numSig = 4160
 
 func signum(sig os.Signal) int {
 	switch sig := sig.(type) {
