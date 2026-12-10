@@ -7,6 +7,7 @@
 package runtime
 
 import (
+	"internal/runtime/atomic"
 	"runtime/goos"
 )
 
@@ -31,3 +32,31 @@ func beforeIdle(now, pollUntil int64) (gp *g, otherReady bool) {
 }
 
 func checkTimeouts() {}
+
+// stopWake wakes each M that runs no goroutine on its P while a stop of the
+// world or a safe point request waits for the Ps. Such an M can wait in
+// goos.Idle from beforeIdle while it holds its P, because beforeIdle never
+// lets an M drop its P, and preemptone cannot reach an M without a
+// goroutine. Without the wake, the stop of the world waits until goos.Idle
+// returns by itself. stopTheWorldWithSema and forEachP wait in notetsleep
+// of 100 µs, so semasleep calls stopWake about every 100 µs while they
+// wait. A wake of an M that does not wait ends its next goos.Idle at once.
+//
+//go:nosplit
+func stopWake() {
+	if goos.Idle == nil || goos.Wake == nil {
+		return
+	}
+
+	if !sched.gcwaiting.Load() && atomic.Loadint32(&sched.safePointWait) == 0 {
+		return
+	}
+
+	me := getg().m
+
+	for _, pp := range allp {
+		if mp := pp.m.ptr(); mp != nil && mp != me && mp.curg == nil {
+			goos.Wake(mp.procid)
+		}
+	}
+}

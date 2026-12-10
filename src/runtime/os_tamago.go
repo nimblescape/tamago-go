@@ -200,6 +200,8 @@ func semasleep(ns int64) int {
 
 	if ns >= 0 {
 		deadline = nanotime() + ns
+		// a stop of the world waits with a timeout (see stopWake)
+		stopWake()
 	} else {
 		deadline = math.MaxInt64
 	}
