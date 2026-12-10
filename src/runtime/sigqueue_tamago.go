@@ -37,7 +37,7 @@ import (
 	"unsafe"
 )
 
-const numSig = 256
+const numSig = 4160
 
 var (
 	// sigPending holds pending signals

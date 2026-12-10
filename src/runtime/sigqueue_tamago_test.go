@@ -130,11 +130,11 @@ func TestWaitSignalParallel(t *testing.T) {
 func TestWaitSignalOutOfRange(t *testing.T) {
 	defer func() {
 		if recover() == nil {
-			t.Fatal("WaitSignal of signal 256 did not panic")
+			t.Fatal("WaitSignal of signal 4160 did not panic")
 		}
 	}()
 
-	runtime.WaitSignal(256)
+	runtime.WaitSignal(4160)
 }
 
 // receiveSignal fails t unless c receives signal sig within waitSignalLimit.
